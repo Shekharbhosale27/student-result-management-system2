@@ -1,0 +1,70 @@
+services:
+  - type: pserv
+    name: srms-mysql
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./database/Dockerfile.mysql
+    dockerContext: .
+    envVars:
+      - key: MYSQL_DATABASE
+        value: srms
+      - key: MYSQL_USER
+        value: srms_user
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+    disk:
+      name: mysql
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+
+  - type: web
+    name: student-result-management-system
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health.php
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP_NAME
+        value: Aster SRMS
+      - key: APP_ENV
+        value: production
+      - key: DB_HOST
+        fromService:
+          name: srms-mysql
+          type: pserv
+          property: host
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        value: srms
+      - key: DB_USER
+        value: srms_user
+      - key: DB_PASS
+        fromService:
+          name: srms-mysql
+          type: pserv
+          envVarKey: MYSQL_PASSWORD
+      - key: MAIL_HOST
+        value: smtp.example.com
+      - key: MAIL_USERNAME
+        value: ""
+      - key: MAIL_PASSWORD
+        value: ""
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_FROM
+        value: no-reply@example.com
+      - key: MAIL_FROM_NAME
+        value: College Results Office
+      - key: TWILIO_ACCOUNT_SID
+        value: ""
+      - key: TWILIO_AUTH_TOKEN
+        value: ""
+      - key: TWILIO_FROM
+        value: ""
+      - key: FAST2SMS_API_KEY
+        value: ""
